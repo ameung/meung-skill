@@ -10,11 +10,11 @@ Writes the Project settings for each installed meung-skill skill (a short trigge
 
 ## Process
 
-1. **Find the skills to set up.** For each file in this folder other than `SKILL.md` (e.g. [`orchestrate.md`](orchestrate.md)), check that the skill it names is installed: a sibling folder beside this one, or listed in your available skills. Tell the user which skills you will set up and which you skip as not installed. When none are installed, stop and show `npx skills add W-Kanzashi/meung-skill`.
-2. **Pick the target file and read existing settings.** The settings are committed with the repo. For a repo the user does not own, stop and suggest `/guest-repo`, which keeps them private. Ask whether to write `AGENTS.md`, `CLAUDE.md`, or both. If both, write `AGENTS.md` and symlink `CLAUDE.md` to `AGENTS.md` (`ln -s AGENTS.md CLAUDE.md`); if `CLAUDE.md` already exists as a regular file, warn and ask before replacing it with a symlink.
+1. **Find the skills to set up.** A skill's setup is the `SETUP.md` in its own folder; today `orchestrate` has one ([`SETUP.md`](../orchestrate/SETUP.md)). The skill is installed when its folder sits beside this one, or when it is listed in your available skills: load it then, to find its folder. Tell the user which skills you will set up and which you skip as not installed. When none are installed, stop and show `npx skills add W-Kanzashi/meung-skill`.
+2. **Pick the instructions file.** The settings are committed with the repo, so they belong in a repo the user owns. A repo with no GitHub remote counts as theirs. When `gh repo view --json isFork,viewerPermission` reports a fork, or a permission below `ADMIN`, the repo is probably someone else's: suggest `/guest-repo`, which keeps the settings private, and go on only if the user still wants them committed.
 
-   Create the chosen file if it does not exist. Read any existing skill sections from that file (and any skill-specific settings files) before gathering settings so re-runs can edit incrementally.
-3. **Run each skill's setup** by following its file, using any existing settings as the baseline. Ask one step at a time and wait for the user's answer before moving on. Each file ends with a preview of the exact text to write and asks the user to accept or request changes.
-4. **Write.** Only after the user accepts the preview, replace each existing section in place (or append it) in the chosen file and write any skill-specific settings file.
+   Ask whether to write `AGENTS.md`, `CLAUDE.md`, or both; for both, the instructions file is `AGENTS.md`. Read the skill sections already in that file, and any skill-specific settings files, so that a second run edits what is there.
+3. **Run each skill's setup** by following its `SETUP.md`, with that instructions file and the existing settings as the baseline. Each one previews the exact text and writes it once the user accepts, so nothing is written before then.
+4. **Link**, when the user chose both: make `CLAUDE.md` a symlink to `AGENTS.md` (`ln -s AGENTS.md CLAUDE.md`). If `CLAUDE.md` already exists as a regular file, warn and ask before replacing it.
 
-Done when every confirmed file and section is written, and the user has seen the final text.
+Done when every accepted file and section is written, and the user has seen the final text.

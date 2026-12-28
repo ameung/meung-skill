@@ -13,6 +13,8 @@ The sources live in `~/.meung-skill/`, and [`guest-repo.mjs`](guest-repo.mjs) be
 - `profile/`: the **personal profile**, used in every guest repo. `instructions.md` holds the user's own instructions, `orchestrate.md` the `orchestrate` tables.
 - `repos/<host>/<owner>/<name>/`: what differs in one repo. `repo.json` (written by the script), and optionally `instructions.md`, `orchestrate.md` (replaces the profile's) and `issue-tracker.md` (replaces the built-in GitHub one).
 
+Write each `instructions.md` without a title, with `##` for its sections: the script puts it under a heading of its own in `CLAUDE.local.md`.
+
 Below, `guest-repo` stands for `node <this skill's folder>/guest-repo.mjs`, run from inside the repo. It never touches a file the project tracks; when it stops, tell the user why and settle that with them.
 
 ## 1. Recognise the repo
@@ -24,10 +26,10 @@ Record `git status --porcelain`, to compare with in step 5. Then run `guest-repo
 
 ## 2. Fill the personal profile
 
-Skip each file that already exists, unless the user asked to change it.
+Go through a point only when it is not yet settled, or the user asked to change it.
 
-- **`profile/orchestrate.md`**: when the `orchestrate` skill is installed, follow `../setup-meung-skills/orchestrate.md`, with two paths changed. The instructions file is `profile/instructions.md`, and the tables go in `profile/orchestrate.md`.
-- **`profile/instructions.md`**: ask which standing instructions the user wants in every guest repo, and offer what you find in their user-level `AGENTS.md` and `CLAUDE.md` files. Keep the `## Subagents` trigger from the previous point.
+- **`profile/instructions.md`**, settled once it exists: ask which standing instructions the user wants in every guest repo, and offer what you find in their user-level `AGENTS.md` and `CLAUDE.md` files. Keep a `## Subagents` section that is already there.
+- **`profile/orchestrate.md`**, when the `orchestrate` skill is installed. Settled once it exists and `profile/instructions.md` holds a `## Subagents` section. Follow the skill's [`SETUP.md`](../orchestrate/SETUP.md), loading the skill to find its folder when that is not beside this one. Wherever `SETUP.md` reads or writes the instructions file, `AGENTS.md` or `CLAUDE.md`, use `profile/instructions.md`; wherever it reads or writes `.agents/orchestrate.md`, use `profile/orchestrate.md`. Write the trigger's own text unchanged: it names `.agents/orchestrate.md`, which is where `sync` copies the tables in each worktree.
 
 ## 3. Ask about this repo
 
