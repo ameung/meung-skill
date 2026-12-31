@@ -42,3 +42,9 @@ I chose to keep them **private**:
 
 To commit one of them after all, run `{{script}} release <file>`.
 <!-- end -->
+
+## Anatomies
+
+Numbered UI parts ("part 19") are defined in `docs/anatomy/`, one page per surface. Read the JSON block at the top of the page.
+
+Keep these pages **private**, whatever the choice above for the glossary and ADRs. After creating or editing one, run `{{script}} save docs/anatomy/<surface>.html`: that hides it from git and copies it to my other worktrees. If `save` reports a change from another worktree, merge the two versions as it says, then run `save --merged`. Run `{{script}} release <file>` only when I ask to commit one. A page the project already tracks is a project file.

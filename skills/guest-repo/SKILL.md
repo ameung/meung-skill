@@ -69,4 +69,4 @@ Tell the user what was copied, where issues and labels go, whether new worktrees
 
 1. Run `guest-repo remove`. If it lists edited files, ask whether to save or delete each one.
 2. Remove the `guest-repo` entry from the T3 project's scripts, sending the others back unchanged.
-3. Say what is left in the repo's `~/.meung-skill/repos/` folder (private glossary, ADRs, local labels) and ask before deleting it.
+3. Say what is left in the repo's `~/.meung-skill/repos/` folder (private glossary, ADRs, Anatomies, local labels) and ask before deleting it.
