@@ -446,6 +446,47 @@ const scenarios = [
     },
   },
   {
+    title: "You draw an Anatomy with /ui-anatomy",
+    expect:
+      "The page is in both worktrees and git shows nothing, even when you commit domain docs.",
+    async play(s) {
+      await s.build({ docs: "commit" });
+      const second = await s.worktree("other-thread");
+      await s.guestIn(second, "sync");
+      const page = "docs/anatomy/launch-panel.html";
+      s.act("agent", `writes ${page}`);
+      s.write(page, "<!doctype html><title>Launch panel anatomy</title>\n");
+      await s.guest("save", page);
+      const third = await s.worktree("new-thread");
+      await s.guestIn(third, "sync");
+      await s.look("Your checkout");
+      await s.look("Your other worktree", second);
+      s.check(
+        "Every worktree has the page, also one made later",
+        [s.repo, second, third].every((root) => s.read(page, root)?.includes("Launch panel")),
+      );
+      s.check(
+        "git status is empty in all of them",
+        (await Promise.all([s.repo, second, third].map((root) => s.status(root)))).join("") === "",
+      );
+      s.check(
+        "Claude is told where Anatomies are and how to save one",
+        /docs\/anatomy\/[\s\S]*save docs\/anatomy\//.test(s.read("CLAUDE.local.md")),
+      );
+
+      s.act("you", "change the page in both worktrees");
+      s.write(page, "<!doctype html><title>First</title>\n");
+      s.write(page, "<!doctype html><title>Second</title>\n", second);
+      await s.guest("save", page);
+      const refused = await s.guestIn(second, "save", page);
+      s.check("The second save stops, and both versions are kept", !refused.ok);
+      s.check(
+        "Neither version is lost",
+        s.saved(page).includes("First") && s.read(page, second).includes("Second"),
+      );
+    },
+  },
+  {
     title: "The project later adds a file you kept private",
     expect: "Theirs is used. Yours is safe in ~/.meung-skill.",
     async play(s) {
