@@ -71,3 +71,15 @@ _Avoid_: Approval, sign-off, QA
 **Author**:
 A model that wrote production code merged into a change.
 _Avoid_: Contributor, owner
+
+**Surface**:
+One piece of an app's user interface that a person would name as a whole, such as a palette, a dialog or a screen.
+_Avoid_: Component, view, widget
+
+**Part**:
+A numbered, named element of a Surface. Its number stays its own when the Surface changes, and is never given to another Part.
+_Avoid_: Element, item, region
+
+**Anatomy**:
+A page that draws one Surface and names each of its Parts, so that people and agents can refer to them exactly.
+_Avoid_: Diagram, spec, style guide

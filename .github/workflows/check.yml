@@ -34,6 +34,9 @@ jobs:
       - name: guest-repo scenarios
         if: ${{ !cancelled() }}
         run: node tests/guest-repo/scenarios.mjs --out guest-repo-scenarios.html
+      - name: ui-anatomy check script
+        if: ${{ !cancelled() }}
+        run: node tests/ui-anatomy/check.mjs
       - name: Keep the scenario report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

@@ -31,6 +31,12 @@ By default it predicts which instruction files Claude Code loads, from the rule 
 
 Put the result in the pull request, since CI cannot show it.
 
+## `ui-anatomy`
+
+- `node tests/ui-anatomy/check.mjs` runs the skill's check script on small pages, each with one thing wrong. CI runs it on every pull request, on Linux and Windows.
+- It does not open the page. After changing `template.html`, open a filled-in Anatomy in a browser, in light and dark, at desktop and phone width, and without a network. Try the switches, a grey part, copying a reference, and the keyboard.
+- Whether the drawing is right needs a fresh agent, once for a first run and once for an update after changing the UI. For an update, check that no number moved.
+
 ## Measuring what Claude Code loads
 
 Run `claude -p` in a throwaway repo and ask for a fact that only the file under test states.

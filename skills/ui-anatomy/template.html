@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <script type="application/json" id="anatomy">
+      {}
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --an-ground: light-dark(#e9eaec, #141517);
+        --an-ink: light-dark(#111111, #ececec);
+        --an-mute: light-dark(#5d6066, #9a9da3);
+        --an-line: light-dark(#cfd1d5, #2c2e33);
+        --an-card: light-dark(#ffffff, #1c1d20);
+        --an-orange: #ff4f00;
+        --an-orange-soft: light-dark(#fff1ea, #3a2116);
+        --an-sans: Geist, system-ui, sans-serif;
+        --an-mono: "Geist Mono", ui-monospace, Consolas, monospace;
+        --an-gutter: 40px;
+      }
+      *,
+      ::before,
+      ::after {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--an-ground);
+        color: var(--an-ink);
+        font: 16px/1.55 var(--an-sans);
+        overflow-x: clip;
+      }
+      .an-page {
+        max-width: 1640px;
+        margin: 0 auto;
+        padding: clamp(24px, 4vw, 48px) max(5vw, 16px);
+      }
+      .an-page h1 {
+        font-size: clamp(30px, 4vw, 44px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        font-weight: 500;
+        margin: 0 0 8px;
+      }
+      .an-page h2 {
+        font-size: 24px;
+        letter-spacing: -0.01em;
+        font-weight: 500;
+        margin: 56px 0 6px;
+      }
+      .an-text {
+        color: var(--an-mute);
+        max-width: 68ch;
+        margin: 0;
+      }
+      .an-text + .an-text {
+        margin-top: 8px;
+      }
+      .an-small {
+        font-size: 14px;
+      }
+      .an-code {
+        font-family: var(--an-mono);
+        font-size: 0.86em;
+        overflow-wrap: anywhere;
+      }
+      .an-grid {
+        display: grid;
+        grid-template-columns: minmax(
+            0,
+            calc(var(--an-widest, 576px) + 2 * var(--an-gutter))
+          ) minmax(320px, 1fr);
+        gap: 32px;
+        margin-top: 24px;
+        align-items: start;
+      }
+      .an-switches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+      }
+      .an-switch {
+        display: inline-flex;
+        flex-wrap: wrap;
+        border: 1px solid var(--an-line);
+        border-radius: 8px;
+        background: var(--an-card);
+        padding: 3px;
+        gap: 2px;
+      }
+      .an-switch button {
+        font: 14px/1.4 var(--an-sans);
+        border: 0;
+        background: none;
+        color: var(--an-mute);
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        min-height: 34px;
+      }
+      .an-switch button[aria-pressed="true"] {
+        background: var(--an-ink);
+        color: var(--an-ground);
+      }
+      .an-page :focus-visible {
+        outline: 2px solid var(--an-orange);
+        outline-offset: 2px;
+      }
+      .an-scroll {
+        overflow-x: auto;
+      }
+      .an-stage {
+        position: relative;
+        box-sizing: content-box;
+        padding: 24px var(--an-gutter);
+      }
+      /* Whatever the drawing stacks, such as a popover, stays below the markers. */
+      .an-stage .surface {
+        isolation: isolate;
+      }
+      .an-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .an-box {
+        position: absolute;
+        border: 2px solid var(--an-orange);
+        border-radius: 6px;
+      }
+      .an-stage i[data-marker][data-marker][data-marker] {
+        all: unset;
+        box-sizing: border-box;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        min-width: 18px;
+        height: 18px;
+        margin: 0 3px;
+        padding: 0 4px;
+        border-radius: 9px;
+        background: var(--an-orange);
+        color: #111111;
+        font: 600 11px/1 var(--an-sans);
+        letter-spacing: 0;
+        vertical-align: middle;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+      .an-stage i[data-marker][data-marker][data-marker]::before {
+        content: attr(data-marker);
+      }
+      .an-stage i[data-marker][data-marker][data-marker]:is(.an-on, :focus-visible) {
+        outline: 2px solid var(--an-ink);
+        outline-offset: 1px;
+      }
+      .an-layer i[data-marker][data-marker][data-marker] {
+        position: absolute;
+        margin: 0;
+        transform: translate(-50%, -50%);
+      }
+      .an-key {
+        position: sticky;
+        top: 12px;
+        max-height: calc(100svh - 24px);
+        overflow: auto;
+        background: var(--an-card);
+        border: 1px solid var(--an-line);
+        border-radius: 12px;
+        padding: 6px 0;
+      }
+      .an-key h3 {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--an-mute);
+        margin: 12px 16px 4px;
+      }
+      .an-key ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .an-entry {
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr);
+        gap: 2px 10px;
+        padding: 7px 16px 7px 13px;
+        border-left: 3px solid transparent;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--an-mute);
+      }
+      .an-entry > * {
+        grid-column: 2;
+      }
+      .an-entry > .an-number {
+        grid-column: 1;
+        justify-self: center;
+        display: grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        padding: 0 4px;
+        border-radius: 9px;
+        background: var(--an-orange);
+        color: #111111;
+        font: 600 11px/1 var(--an-sans);
+      }
+      .an-entry.an-on {
+        background: var(--an-orange-soft);
+        border-left-color: var(--an-orange);
+      }
+      .an-entry.an-absent {
+        cursor: pointer;
+      }
+      .an-entry:is(.an-absent, .an-retired) > .an-number {
+        background: var(--an-line);
+        color: var(--an-ink);
+      }
+      .an-entry.an-absent .an-name {
+        color: var(--an-mute);
+      }
+      .an-name,
+      .an-show {
+        font: inherit;
+        text-align: left;
+        border: 0;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .an-name {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--an-ink);
+      }
+      .an-name:hover,
+      .an-show {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .an-show {
+        justify-self: start;
+        color: var(--an-ink);
+      }
+      .an-files {
+        font-size: 12px;
+      }
+      .an-views {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+        margin-top: 14px;
+        background: var(--an-card);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .an-views :is(th, td) {
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--an-line);
+        vertical-align: top;
+      }
+      .an-views th {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--an-mute);
+      }
+      .an-views td:nth-child(2) {
+        font-weight: 500;
+      }
+      .an-toast {
+        position: fixed;
+        inset: auto 16px 16px;
+        width: fit-content;
+        max-width: calc(100vw - 32px);
+        margin: 0 auto;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: var(--an-ink);
+        color: var(--an-ground);
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .an-toast:empty {
+        display: none;
+      }
+      @media (max-width: 980px) {
+        .an-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .an-key {
+          position: static;
+          max-height: none;
+        }
+      }
+      @media (max-width: 600px) {
+        :root {
+          --an-gutter: 26px;
+        }
+        .an-scroll {
+          margin-inline: calc(-1 * max(5vw, 16px));
+        }
+        .an-views thead {
+          display: none;
+        }
+        .an-views tr {
+          display: block;
+          padding: 8px 0;
+          border-bottom: 1px solid var(--an-line);
+        }
+        .an-views td {
+          display: grid;
+          grid-template-columns: 88px minmax(0, 1fr);
+          border: 0;
+          padding: 3px 12px;
+        }
+        .an-views td::before {
+          content: attr(data-column);
+          color: var(--an-mute);
+          font-size: 13px;
+          font-weight: 400;
+        }
+      }
+    </style>
+    <style id="drawing">
+      .surface {
+      }
+    </style>
+  </head>
+  <body>
+    <main class="an-page">
+      <h1 id="an-title"></h1>
+      <p class="an-text" id="an-about"></p>
+      <p class="an-text an-small">
+        Hover a marker or an entry in the key to find the other. Click a part's name to copy a
+        reference to it. Parts that are not in the drawing right now are grey: click one to see it.
+      </p>
+      <div class="an-grid">
+        <div>
+          <div class="an-switches">
+            <div class="an-switch" id="an-states" role="group" aria-label="State"></div>
+            <div class="an-switch" id="an-viewports" role="group" aria-label="Viewport"></div>
+          </div>
+          <div class="an-scroll">
+            <div class="an-stage" id="an-stage">
+              <div class="surface" id="an-surface" role="group"></div>
+              <div class="an-layer" id="an-layer"></div>
+            </div>
+          </div>
+          <div id="an-notes">
+            <p class="an-text an-small">
+              Sample content, such as the names and dates in rows, is invented. Text that belongs to
+              the app is quoted exactly.
+            </p>
+          </div>
+        </div>
+        <aside class="an-key" id="an-key" aria-label="Key to the parts"></aside>
+      </div>
+      <section id="an-views-section" hidden>
+        <h2>Which view shows when</h2>
+        <p class="an-text" id="an-views-about"></p>
+        <table class="an-views">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>View</th>
+              <th>Shows when</th>
+              <th>File</th>
+            </tr>
+          </thead>
+          <tbody id="an-views-rows"></tbody>
+        </table>
+      </section>
+    </main>
+    <div class="an-toast" id="an-toast" role="status"></div>
+    <!-- states:start -->
+    <!-- states:end -->
+    <script>
+      {
+        const $ = (id) => document.getElementById(id);
+        const data = JSON.parse($("anatomy").textContent);
+        const states = [...document.querySelectorAll("template[data-state]")];
+        const viewports = data.viewports;
+        const [stage, surface, layer, key] = ["an-stage", "an-surface", "an-layer", "an-key"].map(
+          $,
+        );
+
+        const el = (tag, className, text) => {
+          const node = document.createElement(tag);
+          if (className) node.className = className;
+          // `code` in backticks, everything else as plain text.
+          for (const [index, piece] of (text ?? "").split("`").entries())
+            if (index % 2) node.append(el("span", "an-code", piece));
+            else node.append(piece);
+          return node;
+        };
+
+        // A file shows as its name alone, with as many folders as it takes to tell it from the others.
+        const allFiles = [
+          ...new Set([...data.parts, ...(data.views?.rows ?? [])].flatMap(({ files }) => files)),
+        ];
+        const shortFile = (file) => {
+          const pieces = file.split("/");
+          for (let count = 1; count < pieces.length; count++) {
+            const end = pieces.slice(-count).join("/");
+            if (allFiles.filter((other) => `/${other}`.endsWith(`/${end}`)).length === 1)
+              return end;
+          }
+          return file;
+        };
+        const fileList = ({ files, component }) => {
+          const line = el("span", "an-files an-code", component ? `${component} in ` : "");
+          for (const [index, file] of files.entries()) {
+            const name = el("span", "", shortFile(file));
+            name.title = file;
+            line.append(index ? ", " : "", name);
+          }
+          return line;
+        };
+
+        // --- What the page says
+
+        $("an-title").textContent = `${data.surface} anatomy`;
+        $("an-about").replaceWith(el("p", "an-text", data.about));
+        surface.setAttribute("aria-label", `Drawing of the ${data.surface}`);
+        if (data.lang) surface.lang = data.lang;
+        for (const note of data.notes ?? [])
+          $("an-notes").append(el("p", "an-text an-small", note));
+        const { commit, date, comparedWithApp, notCompared } = data.drawnFrom;
+        $("an-notes").append(
+          el(
+            "p",
+            "an-text an-small",
+            `Drawn from the code at \`${commit.slice(0, 7)}\` on ${date}. ${comparedWithApp ? "Compared with the running app." : `Not compared with the running app: ${notCompared}`}`,
+          ),
+        );
+        if (data.views) {
+          $("an-views-section").hidden = false;
+          $("an-views-about").replaceWith(el("p", "an-text", data.views.about));
+          for (const [index, view] of data.views.rows.entries()) {
+            const row = el("tr");
+            const cells = {
+              Order: String(index + 1),
+              View: view.name,
+              "Shows when": view.when,
+              File: fileList(view),
+            };
+            for (const [column, content] of Object.entries(cells)) {
+              const cell = el("td");
+              cell.dataset.column = column;
+              const inner = el("span", "", typeof content === "string" ? content : "");
+              if (typeof content !== "string") inner.append(content);
+              cell.append(inner);
+              row.append(cell);
+            }
+            $("an-views-rows").append(row);
+          }
+        }
+
+        // --- The drawing
+
+        const current = { state: states[0].dataset.state, viewport: viewports[0].id };
+        const smallScreen = matchMedia("(max-width: 600px)");
+        const narrowest = viewports.toSorted((a, b) => a.width - b.width)[0];
+        if (smallScreen.matches) current.viewport = narrowest.id;
+
+        const partsOf = (node) => node.dataset.part.split(/\s+/).filter(Boolean).map(Number);
+        const isVisible = (node) => node.getClientRects().length > 0;
+        const elementsOf = (n) =>
+          [...surface.querySelectorAll("[data-part]")].filter(
+            (node) => partsOf(node).includes(n) && isVisible(node),
+          );
+
+        let placedMarkers = [];
+        const draw = ({ state, viewport }) => {
+          const { width } = viewports.find(({ id }) => id === viewport);
+          stage.style.width = `${width}px`;
+          surface.dataset.viewport = viewport;
+          surface.dataset.state = state;
+          surface.replaceChildren(
+            states.find(({ dataset }) => dataset.state === state).content.cloneNode(true),
+          );
+          for (const node of surface.querySelectorAll("[data-viewports]"))
+            node.hidden = !node.dataset.viewports.split(/\s+/).includes(viewport);
+          // Placed markers leave the drawing, so that nothing in it can clip, fade or move them.
+          placedMarkers = [...surface.querySelectorAll("[data-marker][data-side]")]
+            .filter((marker) => !marker.hidden)
+            .map((marker) => ({ marker, side: marker.dataset.side, anchor: marker.parentElement }));
+          layer.replaceChildren(...placedMarkers.map(({ marker }) => marker));
+        };
+
+        const place = () => {
+          const origin = stage.getBoundingClientRect();
+          const box = surface.getBoundingClientRect();
+          const gutter = Number.parseFloat(getComputedStyle(stage).paddingLeft);
+          const visible = placedMarkers.filter(
+            ({ marker, anchor }) => !(marker.hidden = !isVisible(anchor)),
+          );
+          const put = (marker, x, y) => {
+            marker.style.left = `${x - origin.left}px`;
+            marker.style.top = `${y - origin.top}px`;
+          };
+          for (const { marker, side, anchor } of visible) {
+            const { right, top, height } = anchor.getBoundingClientRect();
+            if (side === "corner") put(marker, right, top);
+            if (side === "after") put(marker, right + 12, top + height / 2);
+          }
+          for (const column of ["left", "right"]) {
+            const markers = visible
+              .filter(({ side }) => side === column)
+              .map(({ marker, anchor }) => {
+                const { top, height } = anchor.getBoundingClientRect();
+                // Beside the middle of a line, or the first line of something taller.
+                return { marker, y: top + Math.min(height / 2, 20) };
+              })
+              .toSorted((a, b) => a.y - b.y);
+            let lowest = -Infinity;
+            for (const { marker, y } of markers) {
+              const at = Math.max(y, lowest);
+              lowest = at + 21;
+              put(marker, column === "left" ? box.left - gutter / 2 : box.right + gutter / 2, at);
+            }
+          }
+        };
+
+        // Try every state in every viewport once, to know where each part can be seen.
+        const places = new Map(data.parts.map(({ n }) => [n, []]));
+        for (const { id } of viewports)
+          for (const { dataset } of states) {
+            draw({ state: dataset.state, viewport: id });
+            const seen = new Set(
+              [...surface.querySelectorAll("[data-part]")].filter(isVisible).flatMap(partsOf),
+            );
+            for (const n of seen) places.get(n)?.push({ state: dataset.state, viewport: id });
+          }
+        for (const [n, found] of places)
+          if (!found.length) console.error(`Part ${n} is not visible in any state.`);
+
+        // --- The key
+
+        const entries = new Map();
+        const groups = Map.groupBy(data.parts, ({ group }) => group);
+        const addEntry = (list, { n, name, shown }, className) => {
+          const entry = el("li", `an-entry ${className ?? ""}`);
+          const title = el("div");
+          const button = el(className ? "span" : "button", className ? "" : "an-name", name);
+          title.append(button);
+          if (shown) title.append(el("span", "", ` · ${shown}`));
+          entry.append(el("span", "an-number", String(n)), title);
+          list.append(entry);
+          return { entry, button };
+        };
+        const addGroup = (name) => {
+          const list = el("ul");
+          key.append(el("h3", "", name), list);
+          return list;
+        };
+        for (const [group, parts] of groups) {
+          const list = addGroup(group);
+          for (const part of parts) {
+            const { entry, button } = addEntry(list, part);
+            const show = el("button", "an-show");
+            entry.append(el("span", "", part.about), fileList(part), show);
+            entries.set(part.n, { entry, button, show });
+            button.title = "Copy a reference to this part";
+            button.addEventListener("click", (event) => {
+              event.stopPropagation();
+              copy(`${data.surface}, part ${part.n}: ${part.name} (${part.files.join(", ")})`);
+            });
+            entry.addEventListener("click", () => {
+              if (!entry.classList.contains("an-absent") || !places.get(part.n).length) return;
+              const hadFocus = document.activeElement === show;
+              go(nearest(part.n));
+              highlight(part.n);
+              if (hadFocus) button.focus();
+            });
+            for (const type of ["mouseenter", "focusin"])
+              entry.addEventListener(type, () => highlight(part.n));
+            for (const type of ["mouseleave", "focusout"])
+              entry.addEventListener(type, () => highlight());
+          }
+        }
+        if (data.retired?.length) {
+          const list = addGroup("Retired numbers");
+          for (const part of data.retired)
+            addEntry(list, part, "an-retired").entry.append(
+              el("span", "", `No longer in the ${data.surface}. Retired on ${part.date}.`),
+            );
+        }
+
+        /** The first place that shows a part, changing as little as possible. */
+        const nearest = (n) => {
+          const found = places.get(n);
+          return found.find(({ viewport }) => viewport === current.viewport) ?? found[0];
+        };
+
+        const highlight = (n) => {
+          for (const node of document.querySelectorAll(".an-on")) node.classList.remove("an-on");
+          for (const node of layer.querySelectorAll(".an-box")) node.remove();
+          if (n === undefined || !entries.has(n)) return;
+          entries.get(n).entry.classList.add("an-on");
+          for (const marker of stage.querySelectorAll(`[data-marker="${n}"]`))
+            marker.classList.add("an-on");
+          const origin = stage.getBoundingClientRect();
+          for (const node of elementsOf(n)) {
+            const { left, top, width, height } = node.getBoundingClientRect();
+            const box = el("div", "an-box");
+            Object.assign(box.style, {
+              left: `${left - origin.left - 4}px`,
+              top: `${top - origin.top - 4}px`,
+              width: `${width + 8}px`,
+              height: `${height + 8}px`,
+            });
+            layer.prepend(box);
+          }
+        };
+
+        const isBeside = matchMedia("(min-width: 981px)");
+        const showEntry = (n) => {
+          const { entry } = entries.get(n);
+          const [inner, outer] = [entry, key].map((node) => node.getBoundingClientRect());
+          if (inner.top < outer.top) key.scrollTop -= outer.top - inner.top + 8;
+          else if (inner.bottom > outer.bottom) key.scrollTop += inner.bottom - outer.bottom + 8;
+        };
+
+        const copy = async (text) => {
+          const toast = $("an-toast");
+          try {
+            await navigator.clipboard.writeText(text);
+            toast.replaceChildren(`Copied: ${text}`);
+          } catch {
+            const reference = el("span");
+            reference.textContent = text;
+            toast.replaceChildren("Copy this: ", reference);
+            getSelection().selectAllChildren(reference);
+            return;
+          }
+          clearTimeout(copy.timer);
+          copy.timer = setTimeout(() => toast.replaceChildren(), 2500);
+        };
+
+        // --- Switching
+
+        const labelOf = {
+          state: (id) => states.find(({ dataset }) => dataset.state === id).dataset.label,
+          viewport: (id) => viewports.find((viewport) => viewport.id === id).label,
+        };
+        const switches = [
+          ["state", $("an-states"), states.map(({ dataset }) => dataset.state)],
+          ["viewport", $("an-viewports"), viewports.map(({ id }) => id)],
+        ];
+        for (const [what, group, ids] of switches) {
+          group.hidden = ids.length < 2;
+          for (const id of ids) {
+            const button = el("button", "", labelOf[what](id));
+            button.dataset.id = id;
+            button.addEventListener("click", () => go({ ...current, [what]: id }));
+            group.append(button);
+          }
+        }
+
+        const go = (target) => {
+          Object.assign(current, target);
+          draw(current);
+          highlight();
+          for (const [what, group] of switches)
+            for (const button of group.children)
+              button.setAttribute("aria-pressed", String(button.dataset.id === current[what]));
+          for (const [n, { entry, show }] of entries) {
+            const isAbsent = elementsOf(n).length === 0;
+            entry.classList.toggle("an-absent", isAbsent);
+            show.hidden = !isAbsent;
+            if (!isAbsent) continue;
+            const target = places.get(n).length ? nearest(n) : undefined;
+            const changes = target
+              ? switches
+                  .map(([what]) => what)
+                  .filter((what) => target[what] !== current[what])
+                  .map((what) => labelOf[what](target[what]))
+              : [];
+            show.textContent = target ? `Show in ${changes.join(", ")}` : "Not in the drawing";
+          }
+          for (const marker of stage.querySelectorAll("[data-marker]")) {
+            const n = Number(marker.dataset.marker);
+            marker.tabIndex = 0;
+            marker.role = "button";
+            marker.ariaLabel = `Part ${n}: ${data.parts.find((part) => part.n === n)?.name}`;
+          }
+          place();
+          history.replaceState(null, "", `#${new URLSearchParams(current)}`);
+        };
+
+        const markerAt = (event) => {
+          const marker = event.target.closest("[data-marker]");
+          return marker && entries.has(Number(marker.dataset.marker))
+            ? Number(marker.dataset.marker)
+            : undefined;
+        };
+        for (const type of ["mouseover", "focusin"])
+          stage.addEventListener(type, (event) => {
+            const n = markerAt(event);
+            if (n === undefined) return;
+            highlight(n);
+            if (isBeside.matches) showEntry(n);
+          });
+        for (const type of ["mouseout", "focusout"])
+          stage.addEventListener(type, (event) => {
+            if (markerAt(event) !== undefined) highlight();
+          });
+        const openEntry = (event) => {
+          const n = markerAt(event);
+          if (n === undefined) return;
+          event.preventDefault();
+          entries.get(n).entry.scrollIntoView({ block: "nearest" });
+          entries.get(n).button.focus();
+        };
+        stage.addEventListener("click", openEntry);
+        stage.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") openEntry(event);
+        });
+
+        // `#state=<id>&viewport=<id>` opens the page there.
+        const fromAddress = () => {
+          const asked = new URLSearchParams(location.hash.slice(1));
+          const target = {};
+          for (const [what, , ids] of switches)
+            if (ids.includes(asked.get(what))) target[what] = asked.get(what);
+          return target;
+        };
+        addEventListener("hashchange", () => go(fromAddress()));
+        document.documentElement.style.setProperty(
+          "--an-widest",
+          `${Math.max(...viewports.map(({ width }) => width))}px`,
+        );
+        go(fromAddress());
+        new ResizeObserver(place).observe(surface);
+        // The web font can arrive after the first drawing, and moves the text.
+        document.fonts.addEventListener("loadingdone", place);
+      }
+    </script>
+  </body>
+</html>

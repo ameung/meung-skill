@@ -12,6 +12,7 @@ Agent skills distilled from real repos' agent instructions. See [GLOSSARY.md](GL
 | [`guest-repo`](skills/guest-repo/SKILL.md) | Sets up your agent workflow in a repo you do not own, as private files that git ignores, copied into every worktree (Claude Code only, user-invoked) | — |
 | [`setup-meung-skills`](skills/setup-meung-skills/SKILL.md) | Writes a repo's Project settings for the other skills: a short trigger in `AGENTS.md` / `CLAUDE.md` plus `.agents/orchestrate.md` (user-invoked) | —                                                                           |
 | [`ts-stack`](skills/ts-stack/SKILL.md)                     | Installs a TypeScript Stack in an empty or existing repo: TypeScript, oxlint, oxfmt, tests, Varlock and one `check` command, with optional Nx, Next.js and Effect Layers (user-invoked) | jdownloader (`main`), with Effect settings from images-download |
+| [`ui-anatomy`](skills/ui-anatomy/SKILL.md) | Draws one piece of an app's UI as an HTML page where every part is numbered, named and linked to its file, so that you and agents can refer to "part 19" (user-invoked) | — |
 
 ## Install
 
@@ -31,7 +32,7 @@ After installing, run `/setup-meung-skills` in the adopting repo, inside T3 Code
 
 ## Guest repos
 
-Install the skills for your account (`npx skills add W-Kanzashi/meung-skill -g`), then run `/guest-repo` in a repo you do not own. Your settings live in `~/.meung-skill/`: a profile used in every guest repo, plus what differs per repo. A script copies them into each worktree and hides them through `.git/info/exclude`, so git shows nothing. In T3 Code the skill also registers that script for new worktrees. Glossary terms and ADRs can be committed or kept private, and labels you may not set on GitHub are kept on your machine.
+Install the skills for your account (`npx skills add W-Kanzashi/meung-skill -g`), then run `/guest-repo` in a repo you do not own. Your settings live in `~/.meung-skill/`: a profile used in every guest repo, plus what differs per repo. A script copies them into each worktree and hides them through `.git/info/exclude`, so git shows nothing. In T3 Code the skill also registers that script for new worktrees. Glossary terms and ADRs can be committed or kept private, pages from `/ui-anatomy` stay private, and labels you may not set on GitHub are kept on your machine.
 
 To see what happens in each situation, run the scenarios. They use throwaway repos and a fake GitHub, and write an HTML report:
 
@@ -42,3 +43,7 @@ node tests/guest-repo/scenarios.mjs            # add --claude to also check real
 ## TypeScript Stack
 
 Run `/ts-stack` in the repo to set up. It asks for the package manager (Bun or pnpm), the Layers and where `check` should run. In a repo that already has code, it shows what it would replace and changes only what you approve. Run it again to add a Layer.
+
+## UI anatomy
+
+Run `/ui-anatomy search palette` in the repo that has the UI. The agent reads the code, shows you the parts and states it found, and draws them once you agree. The page goes to `docs/anatomy/search-palette.html`: a numbered drawing beside a key, with a switch for each state and viewport. Click a part's name to copy a reference for an agent. Run it again after the UI changed: every part keeps its number, and a removed part's number is never used again.
